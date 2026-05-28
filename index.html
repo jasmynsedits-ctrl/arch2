@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jasmyn's Time Capsule</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --cyber-black: #0a0a0a;
+            --cyber-gray: #1a1a1a;
+            --cyber-silver: #cccccc;
+            --cyber-orange: #ff6b35; /* From your Y2K poster inspo */
+        }
+        
+        body {
+            background-color: var(--cyber-black);
+            color: var(--cyber-silver);
+            font-family: 'Share Tech Mono', monospace;
+            overflow-x: hidden;
+        }
+
+        /* Y2K Typography Styles */
+        .y2k-title {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: -0.05em;
+            background: linear-gradient(180deg, #fff 0%, #888 50%, #000 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 2px rgba(255,255,255,0.5));
+        }
+
+        .orbitron { font-family: 'Orbitron', sans-serif; }
+
+        /* Custom Retro Shaders & Grid Effects */
+        .cyber-grid {
+            background-image: 
+                linear-gradient(rgba(255, 107, 53, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 107, 53, 0.05) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* 4-Point Star Element (Cybersigilism Motif) */
+        .star-4pt {
+            clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+            background-color: #fff;
+            display: inline-block;
+        }
+
+        /* Password Journal Mock-up styling */
+        .journal-container {
+            perspective: 1000px;
+        }
+        .journal-lock {
+            transition: all 0.5s ease;
+        }
+        .journal-lock.unlocked {
+            transform: rotateY(-110deg);
+            transform-origin: left;
+        }
+
+        /* Chrome Text Effect */
+        .chrome-text {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 
+                0 0 5px #fff,
+                0 0 10px #ff6b35,
+                0 0 20px #ff6b35;
+            animation: chrome-glow 2s infinite alternate;
+        }
+
+        @keyframes chrome-glow {
+            from { filter: hue-rotate(0deg) brightness(1); }
+            to { filter: hue-rotate(45deg) brightness(1.2); }
+        }
+
+        /* Hide Scrollbars but keep functionality */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body>
+
+    <div id="gatekeeper-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#121212] p-4">
+        <div class="absolute inset-0 opacity-20 bg-cover bg-center filter blur-sm" style="background-image: url('image_2ba382.jpg');"></div>
+        
+        <div class="relative z-10 text-center mb-8">
+            <p class="text-sm tracking-widest text-orange-500 uppercase orbitron animate-pulse">// SYSTEM SECURE</p>
+            <h2 class="text-xl mt-2 text-white font-bold">"Oops, this site needs a password!"</h2>
+        </div>
+
+        <div class="journal-container w-full max-w-md bg-zinc-900 border-4 border-zinc-700 rounded-3xl p-6 shadow-2xl relative overflow-hidden flex flex-col items-center">
+            <div class="w-full flex justify-between items-center border-b-2 border-zinc-800 pb-3 mb-6">
+                <span class="w-3 h-3 rounded-full bg-pink-500 shadow-[0_0_10px_#ec4899]"></span>
+                <span class="text-xs tracking-widest text-zinc-500 orbitron">PASSWORD JOURNAL v1.0</span>
+                <span class="w-3 h-3 rounded-full bg-purple-500 shadow-[0_0_10px_#a855f7]"></span>
+            </div>
+
+            <div id="journal-latch" class="journal-lock w-32 h-32 bg-zinc-800 border-2 border-orange-500 rounded-2xl flex flex-col items-center justify-center cursor-pointer hover:bg-zinc-700 transition shadow-inner group">
+                <svg id="lock-icon" xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-orange-500 group-hover:scale-110 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+                <span class="text-[10px] mt-2 text-orange-400 orbitron tracking-wider uppercase">Click to Enter</span>
+            </div>
+
+            <div id="input-vault" class="w-full mt-6 max-h-0 opacity-0 overflow-hidden transition-all duration-500 flex flex-col items-center">
+                <input type="password" id="password-input" placeholder="ENTER SECRET WORD..." class="w-full bg-black border border-zinc-700 rounded-lg py-3 px-4 text-center text-orange-500 tracking-widest focus:outline-none focus:border-orange-500 font-mono text-lg">
+                <button onclick="verifyPassword()" class="mt-4 px-6 py-2 bg-orange-600 hover:bg-orange-500 text-white font-bold rounded-lg tracking-widest transition text-xs orbitron">ACCESS CORE</button>
+                <p id="error-msg" class="text-red-500 text-xs mt-2 hidden animate-shake">!! UNFOUND KEYWORD !!</p>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="main-archive" class="hidden min-h-screen w-full relative cyber-grid flex flex-col">
+        
+        <header class="w-full border-b border-zinc-800 bg-black/80 backdrop-blur-md sticky top-0 z-40 px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <span class="star-4pt w-4 h-4 bg-orange-500"></span>
+                <h1 class="orbitron font-black text-sm tracking-tighter text-white">JASMYN'S VAULT // 2026</h1>
+            </div>
+            <nav class="flex gap-4 text-xs tracking-widest uppercase">
+                <a href="#era-infant" class="hover:text-orange-500 transition">01. Infant</a>
+                <a href="#era-toddler" class="hover:text-orange-500 transition">02. Toddler</a>
+                <a href="#era-kid" class="hover:text-orange-500 transition">03. Kid</a>
+                <a href="#era-tween" class="hover:text-orange-500 transition">04. Tween</a>
+            </nav>
+        </header>
+
+        <section class="w-full max-w-6xl mx-auto px-4 py-12 flex-1 flex flex-col justify-center items-center relative">
+            <div class="absolute right-10 top-20 opacity-10 pointer-events-none">
+                <span class="star-4pt w-40 h-40 bg-white"></span>
+            </div>
+            
+            <div class="text-center space-y-4">
+                <div class="flex justify-center items-center gap-3">
+                    <span class="star-4pt w-6 h-6 bg-white animate-spin"></span>
+                    <span class="text-xs uppercase tracking-[0.3em] text-zinc-400 font-mono">Digital Dreamscape Archive</span>
+                    <span class="star-4pt w-6 h-6 bg-white animate-spin"></span>
+                </div>
+                <h1 class="y2k-title text-5xl md:text-8xl tracking-tight leading-none text-center">
+                    Jasmyn's<br><span class="chrome-text">Time Capsule</span>
+                </h1>
+                <p class="max-w-md mx-auto text-xs text-zinc-500 tracking-wide leading-relaxed pt-4">
+                    A multi-era interactive layout mapped out using retro mesh structures, cybersigilism accents, and vintage console layouts.
+                </p>
+            </div>
+
+            <div class="w-full grid grid-cols-2 md:grid-cols-4 gap-4 mt-16">
+                <div class="border border-zinc-800 p-4 bg-zinc-900/50 rounded-xl relative group overflow-hidden hover:border-orange-500 transition">
+                    <div class="absolute -right-4 -bottom-4 w-16 h-16 border-r border-b border-zinc-800 group-hover:border-orange-500 transition"></div>
+                    <span class="text-[10px] text-zinc-600 orbitron">// CORE MEMORIES</span>
+                    <h3 class="text-white font-bold text-lg mt-1">Media Deck</h3>
+                    <p class="text-[11px] text-zinc-400 mt-2">Film strips & auto-updating photo albums.</p>
+                </div>
+                <div class="border border-zinc-800 p-4 bg-zinc-900/50 rounded-xl relative group overflow-hidden hover:border-orange-500 transition">
+                    <div class="absolute -right-4 -bottom-4 w-16 h-16 border-r border-b border-zinc-800 group-hover:border-orange-500 transition"></div>
+                    <span class="text-[10px] text-zinc-600 orbitron">// RETRO CAFE</span>
+                    <h3 class="text-white font-bold text-lg mt-1">Kitchen Pantry</h3>
+                    <p class="text-[11px] text-zinc-400 mt-2">Lightning bug gummies & tactile interactive items.</p>
+                </div>
+                <div class="border border-zinc-800 p-4 bg-zinc-900/50 rounded-xl relative group overflow-hidden hover:border-orange-500 transition">
+                    <div class="absolute -right-4 -bottom-4 w-16 h-16 border-r border-b border-zinc-800 group-hover:border-orange-500 transition"></div>
+                    <span class="text-[10px] text-zinc-600 orbitron">// DIGITAL DESKTOP</span>
+                    <h3 class="text-white font-bold text-lg mt-1">Toy Box Arcade</h3>
+                    <p class="text-[11px] text-zinc-400 mt-2">Moshi Monsters, Club Penguin logs & Loom kits.</p>
+                </div>
+                <div class="border border-zinc-800 p-4 bg-zinc-900/50 rounded-xl relative group overflow-hidden hover:border-orange-500 transition">
+                    <div class="absolute -right-4 -bottom-4 w-16 h-16 border-r border-b border-zinc-800 group-hover:border-orange-500 transition"></div>
+                    <span class="text-[10px] text-zinc-600 orbitron">// SOUND DESK</span>
+                    <h3 class="text-white font-bold text-lg mt-1">Vinyl Station</h3>
+                    <p class="text-[11px] text-zinc-400 mt-2">Spinning vinyl systems with streaming connections.</p>
+                </div>
+            </div>
+        </section>
+
+        <main class="w-full max-w-6xl mx-auto px-4 space-y-24 pb-24">
+            
+            <section id="era-infant" class="border border-zinc-800 bg-[#0d0d0d] rounded-2xl p-6 relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-4 text-[10px] text-zinc-700 orbitron">LAYOUT TYPE_01 // GRIDS</div>
+                <div class="flex items-center gap-3 border-b border-zinc-800 pb-4 mb-6">
+                    <span class="text-xs bg-orange-600 text-black font-bold px-2 py-0.5 rounded">01</span>
+                    <h2 class="text-xl font-bold text-white uppercase tracking-wider orbitron">Infant Era // Origins</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="border border-dashed border-zinc-700 p-4 rounded-xl flex flex-col justify-between aspect-square md:aspect-auto">
+                        <div class="w-full h-32 bg-zinc-950 rounded flex items-center justify-center relative overflow-hidden">
+                            <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#ff6b35_1px,transparent_1px)] [background-size:16px_16px]"></div>
+                            <span class="text-xs text-zinc-600 tracking-widest">[ 3D MESH GENERATION ]</span>
+                        </div>
+                        <div class="mt-4">
+                            <span class="text-xs text-orange-500 block font-mono">// TIMELINE START</span>
+                            <p class="text-sm text-zinc-400 mt-1">Initial systemic logs, baby shower data packages, and familial root matching folders.</p>
+                        </div>
+                    </div>
+                    <div class="md:col-span-2 grid grid-cols-2 gap-4">
+                        <div class="bg-zinc-900 p-4 rounded-xl border border-zinc-800">
+                            <span class="text-[10px] text-zinc-500 uppercase block tracking-wider font-mono">Folder: Baby Shower</span>
+                            <div class="h-24 bg-zinc-950 mt-2 rounded border border-zinc-800 flex items-center justify-center text-xs text-zinc-600">[ Media Drop ]</div>
+                        </div>
+                        <div class="bg-zinc-900 p-4 rounded-xl border border-zinc-800">
+                            <span class="text-[10px] text-zinc-500 uppercase block tracking-wider font-mono">Folder: Just Me</span>
+                            <div class="h-24 bg-zinc-950 mt-2 rounded border border-zinc-800 flex items-center justify-center text-xs text-zinc-600">[ Media Drop ]</div>
+                        </div>
+                        <div class="col-span-2 bg-gradient-to-r from-zinc-900 to-black p-4 rounded-xl border border-zinc-800 flex justify-between items-center">
+                            <div>
+                                <h4 class="text-white text-sm font-bold">Lullaby Playlist Node</h4>
+                                <p class="text-xs text-zinc-500">Nostalgic audio streams linked directly into the background matrix frame.</p>
+                            </div>
+                            <div class="w-10 h-10 rounded-full border border-orange-500 flex items-center justify-center bg-zinc-950 cursor-pointer text-orange-500 font-bold text-xs">▶</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="era-toddler" class="border border-zinc-800 bg-[#0d0d0d] rounded-2xl p-6 relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-4 text-[10px] text-zinc-700 orbitron">LAYOUT TYPE_02 // STELLAR ORBITS</div>
+                <div class="flex items-center gap-3 border-b border-zinc-800 pb-4 mb-6">
+                    <span class="text-xs bg-zinc-700 text-white font-bold px-2 py-0.5 rounded">02</span>
+                    <h2 class="text-xl font-bold text-white uppercase tracking-wider orbitron">Toddler Era // First Steps</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div class="bg-zinc-900 p-4 rounded-xl border border-zinc-800 flex flex-col justify-between">
+                        <span class="text-xs text-zinc-500 orbitron">RETRO_TV</span>
+                        <div class="my-4 aspect-video bg-black rounded flex items-center justify-center text-xs text-zinc-600 text-center p-2">[ Harold & Purple Crayon Card ]</div>
+                        <p class="text-[11px] text-zinc-400">Nostalgic television cards structured like a retro streaming dock terminal.</p>
+                    </div>
+                    <div class="bg-zinc-900 p-4 rounded-xl border border-zinc-800 flex flex-col justify-between">
+                        <span class="text-xs text-zinc-500 orbitron">RETRO_TV</span>
+                        <div class="my-4 aspect-video bg-black rounded flex items-center justify-center text-xs text-zinc-600 text-center p-2">[ Boobah Card ]</div>
+                        <p class="text-[11px] text-zinc-400">Titlecard frame maps designed using high-contrast vector lines.</p>
+                    </div>
+                    <div class="md:col-span-2 bg-zinc-900 p-4 rounded-xl border border-zinc-800 flex flex-col justify-between relative">
+                        <span class="text-xs text-orange-500 block font-mono">// EAGLE STEW CONSOLE</span>
+                        <div class="w-full bg-black rounded p-3 my-2 text-xs font-mono space-y-1.5 text-zinc-400">
+                            <p class="text-emerald-500">> Loading Interactive Hobbies Frame...</p>
+                            <p class="text-zinc-600">> [System]: Drop leaves, water, mud, and spices into the sandbox terminal cauldron.</p>
+                        </div>
+                        <button class="w-full py-2 bg-zinc-800 hover:bg-zinc-700 text-white rounded text-xs transition uppercase font-bold tracking-widest mt-2">Initialize Vibe Sandbox</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="era-kid" class="border border-zinc-800 bg-[#0d0d0d] rounded-2xl p-6 relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-4 text-[10px] text-zinc-700 orbitron">LAYOUT TYPE_03 // CYBER RAVE</div>
+                <div class="flex items-center gap-3 border-b border-zinc-800 pb-4 mb-6">
+                    <span class="text-xs bg-orange-600 text-black font-bold px-2 py-0.5 rounded">03</span>
+                    <h2 class="text-xl font-bold text-white uppercase tracking-wider orbitron">Kid Era // Web 2.0 & Toys</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-zinc-900 p-4 rounded-xl border border-zinc-800 md:col-span-2">
+                        <span class="text-xs text-zinc-400 orbitron block mb-3">PANTRY INTERACTIVE DECK</span>
+                        <div class="w-full h-48 bg-zinc-950 rounded-lg border border-dashed border-zinc-800 flex flex-col items-center justify-center p-4 text-center">
+                            <p class="text-sm text-white font-bold mb-1">Lightning Bug Gummy Simulator</p>
+                            <p class="text-xs text-zinc-500 max-w-sm">Simulated light-up tweezer assets built to select, strip, and interact with canvas-rendered elements.</p>
+                            <div class="mt-4 flex gap-2">
+                                <span class="px-3 py-1 bg-zinc-900 border border-zinc-700 rounded text-[11px] text-zinc-400 cursor-pointer hover:border-orange-500">[ Grab Tweezers ]</span>
+                                <span class="px-3 py-1 bg-zinc-900 border border-zinc-700 rounded text-[11px] text-zinc-400 cursor-pointer hover:border-orange-500">[ Shake Screen ]</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-zinc-900 p-4 rounded-xl border border-zinc-800 flex flex-col justify-between">
+                        <div>
+                            <span class="text-xs text-zinc-500 font-mono block mb-2">// TOYBOX NODE</span>
+                            <h4 class="text-white font-bold text-sm">Physical Toy Shelving</h4>
+                        </div>
+                        <ul class="text-xs text-zinc-400 space-y-1 my-4 font-mono">
+                            <li>• Doodlebear Engine</li>
+                            <li>• Fijit Friend Array</li>
+                            <li>• Furby Core Script</li>
+                            <li>• Tablet Emulator Matrix</li>
+                        </ul>
+                        <span class="text-[10px] text-zinc-600 uppercase tracking-widest">[ Status: Active ]</span>
+                    </div>
+                </div>
+            </section>
+
+            <section id="era-tween" class="border border-zinc-800 bg-[#0d0d0d] rounded-2xl p-6 relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-4 text-[10px] text-zinc-700 orbitron">LAYOUT TYPE_04 // NEON NIGHTS</div>
+                <div class="flex items-center gap-3 border-b border-zinc-800 pb-4 mb-6">
+                    <span class="text-xs bg-zinc-700 text-white font-bold px-2 py-0.5 rounded">04</span>
+                    <h2 class="text-xl font-bold text-white uppercase tracking-wider orbitron">Tween Era // Desktop & Media</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-zinc-900 p-4 rounded-xl border border-zinc-800 flex flex-col justify-between">
+                        <span class="text-xs text-zinc-500 font-mono">// DESKTOP ARCADE CONSOLE</span>
+                        <div class="space-y-1.5 my-4">
+                            <div class="flex justify-between items-center text-xs border-b border-zinc-800 pb-1">
+                                <span class="text-white">Club Penguin Remake Node</span>
+                                <span class="text-orange-500 font-bold">LINK</span>
+                            </div>
+                            <div class="flex justify-between items-center text-xs border-b border-zinc-800 pb-1">
+                                <span class="text-white">Moshi Monsters Logs</span>
+                                <span class="text-zinc-600">WALKTHROUGH</span>
+                            </div>
+                            <div class="flex justify-between items-center text-xs border-b border-zinc-800 pb-1">
+                                <span class="text-white">Prankster Planet System</span>
+                                <span class="text-zinc-600">EMBEDDED</span>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-zinc-500">Icons parse database tags, linking straight to online walkthrough nodes or active emulators.</p>
+                    </div>
+                    
+                    <div class="bg-zinc-900 p-4 rounded-xl border border-zinc-800 md:col-span-2 flex flex-col justify-between">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="text-xs text-orange-500 block font-mono">// SYSTEM_MEDIA_DECK</span>
+                                <h4 class="text-white font-bold text-sm mt-0.5">Interactive Blu-Ray Shelf / Drag-and-Drop Slot</h4>
+                            </div>
+                            <span class="star-4pt w-4 h-4 bg-white animate-pulse"></span>
+                        </div>
+                        <div class="my-4 p-4 border border-dashed border-zinc-700 rounded-lg bg-black flex items-center justify-between">
+                            <div class="flex gap-2">
+                                <div class="px-2 py-3 bg-zinc-800 border border-zinc-600 rounded text-[10px] text-white font-mono cursor-grab shadow">DVD: 2012</div>
+                                <div class="px-2 py-3 bg-zinc-800 border border-zinc-600 rounded text-[10px] text-white font-mono cursor-grab shadow">DVD: 2014</div>
+                            </div>
+                            <div class="w-1/2 h-16 border-2 border-orange-500 bg-orange-950/20 rounded flex items-center justify-center text-center p-2 text-xs text-orange-400 font-mono animate-pulse">
+                                [ Drag DVD Box Here to Load Episode List ]
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-zinc-500">Dropping a physical target package generates dynamic title lists (Christmas, Singing logs, etc.) instantly inside the subview window.</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <footer class="w-full border-t border-zinc-800 bg-black py-6 text-center text-zinc-600 text-xs font-mono">
+            <div class="max-w-6xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-2">
+                <p>// ARCHIVE SOURCE PROTOCOL INITIALIZED VIA GITHUB PAGES // SYSTEM OK</p>
+                <p class="orbitron text-[10px]">DESIGN SYSTEM BY JASMYN STUDIO &copy; 2026</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const gatekeeper = document.getElementById('gatekeeper-screen');
+        const mainArchive = document.getElementById('main-archive');
+        const latch = document.getElementById('journal-latch');
+        const vault = document.getElementById('input-vault');
+        const passwordInput = document.getElementById('password-input');
+        const errorMsg = document.getElementById('error-msg');
+        const lockIcon = document.getElementById('lock-icon');
+
+        // Reveal text input box when latch/padlock target is triggered
+        latch.addEventListener('click', () => {
+            vault.classList.remove('max-h-0', 'opacity-0');
+            vault.classList.add('max-h-40', 'opacity-100');
+        });
+
+        // Match secret code parameters securely
+        function verifyPassword() {
+            const entered = passwordInput.value;
+            // The precise security credential required
+            if (entered === 'Red98ivy') {
+                errorMsg.classList.add('hidden');
+                
+                // Animate physical open transition states
+                latch.classList.add('unlocked');
+                lockIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />`;
+                
+                setTimeout(() => {
+                    gatekeeper.classList.add('transition-opacity', 'duration-700', 'opacity-0');
+                    setTimeout(() => {
+                        gatekeeper.style.display = 'none';
+                        mainArchive.classList.remove('hidden');
+                    }, 700);
+                }, 600);
+            } else {
+                errorMsg.classList.remove('hidden');
+                passwordInput.value = '';
+                // Quick vibration effect representation
+                vault.classList.add('translate-x-1');
+                setTimeout(() => vault.classList.remove('translate-x-1'), 100);
+            }
+        }
+
+        // Allow 'Enter' key mapping for easier console navigation
+        passwordInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                verifyPassword();
+            }
+        });
+    </script>
+</body>
+</html>
